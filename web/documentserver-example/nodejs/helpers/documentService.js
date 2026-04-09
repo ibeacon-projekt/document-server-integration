@@ -16,7 +16,17 @@
  *
  */
 
-// get all the necessary values and modules
+// Hash a string using the same algorithm as String.prototype.hashCode (was in app.js)
+function hashString(str) {
+  const len = str.length;
+  let ret = 0;
+  for (let i = 0; i < len; i++) {
+    ret = Math.imul(ret, 31) + str.charCodeAt(i);
+  }
+  return ret;
+}
+
+// get all the necessary values from modules
 const urlModule = require('url');
 const urllib = require('urllib');
 const jwt = require('jsonwebtoken');
@@ -113,7 +123,7 @@ documentService.generateRevisionId = function generateRevisionId(expectedKey) {
   let expKey = expectedKey;
   if (expKey.length > maxKeyLength) { // if the expected key length is greater than the max key length
     // the expected key is hashed and a fixed length value is stored in the string format
-    expKey = expKey.hashCode().toString();
+    expKey = hashString(expKey).toString();
   }
 
   const key = expKey.replace(/[^0-9-.a-zA-Z_=]/g, '_');

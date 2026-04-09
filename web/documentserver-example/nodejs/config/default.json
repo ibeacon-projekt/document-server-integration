@@ -37,7 +37,7 @@
         "secret": "secret",
         "expiresIn": "5m"
     },
-    "verify_peer_off": true,
+    "verify_peer_off": false,
     "languages": {
       "en": "English",
       "sq-AL": "Albanian (Albania)",

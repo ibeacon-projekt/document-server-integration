@@ -18,8 +18,6 @@
 
 package com.onlyoffice.integration.controllers;
 
-import com.onlyoffice.client.DocumentServerClient;
-import com.onlyoffice.integration.dto.ForgottenFile;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
@@ -36,6 +34,9 @@ import com.onlyoffice.model.commandservice.CommandResponse;
 import com.onlyoffice.model.commandservice.commandrequest.Command;
 import com.onlyoffice.manager.document.DocumentManager;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -43,6 +44,7 @@ import java.util.List;
 @CrossOrigin("*")
 @Controller
 public class ForgottenController {
+    private static final Logger logger = LoggerFactory.getLogger(ForgottenController.class);
     @Value("${server.version}")
     private String serverVersion;
 
@@ -90,9 +92,8 @@ public class ForgottenController {
                 files.add(file);
             }
         } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return files;
+            logger.error("Failed to get forgotten files", e);
+            return files;
     }
 
     private boolean forgottenEnabled() {
@@ -114,7 +115,7 @@ public class ForgottenController {
             CommandResponse commandResponse = documentServerClient.command(commandRequest);
             return new ResponseEntity<>(HttpStatus.NO_CONTENT);
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.error("Failed to delete forgotten file: {}", filename, e);
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }

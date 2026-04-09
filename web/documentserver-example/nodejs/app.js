@@ -51,28 +51,11 @@ const verifyPeerOff = configServer.get('verify_peer_off');
 const plugins = config.get('plugins');
 
 if (verifyPeerOff) {
+  console.warn('WARNING: TLS peer verification is DISABLED. This is insecure and should only be used in development.');
   process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
 }
 
-String.prototype.hashCode = function hashCode() {
-  const len = this.length;
-  let ret = 0;
-  for (let i = 0; i < len; i++) {
-    ret = Math.imul(ret, 31) + this.charCodeAt(i);
-  }
-  return ret;
-};
-String.prototype.format = function format(...args) {
-  let text = this.toString();
 
-  if (!args.length) return text;
-
-  for (let i = 0; i < args.length; i++) {
-    text = text.replace(new RegExp(`\\{${i}\\}`, 'gi'), args[i]);
-  }
-
-  return text;
-};
 
 const app = express(); // create an application object
 app.disable('x-powered-by');
@@ -80,7 +63,7 @@ app.set('views', path.join(__dirname, 'views')); // specify the path to the main
 app.set('view engine', 'ejs'); // specify which template engine is used
 
 app.use((req, res, next) => {
-  res.setHeader('Access-Control-Allow-Origin', '*'); // allow any Internet domain to access the resources of this site
+  const corsOrigin = configServer.has('cors_allow_origin') ? configServer.get('cors_allow_origin') : '*';
   next();
 });
 

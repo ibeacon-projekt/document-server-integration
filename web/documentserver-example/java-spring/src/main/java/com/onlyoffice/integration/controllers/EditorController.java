@@ -38,6 +38,9 @@ import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -96,10 +99,18 @@ public class EditorController {
         Locale locale = new Locale("en");
 
         if (actionParam != null) {
-            action = Action.valueOf(actionParam);
+            try {
+                action = Action.valueOf(actionParam);
+            } catch (IllegalArgumentException e) {
+                logger.warn("Invalid action parameter: {}", actionParam);
+            }
         }
         if (typeParam != null) {
-            type = Type.valueOf(typeParam.toUpperCase());
+            try {
+                type = Type.valueOf(typeParam.toUpperCase());
+            } catch (IllegalArgumentException e) {
+                logger.warn("Invalid type parameter: {}", typeParam);
+            }
         }
 
         List<String> langsAndKeys = Arrays.asList(langs.split("\\|"));
@@ -111,7 +122,14 @@ public class EditorController {
             }
         }
 
-        Optional<User> optionalUser = userService.findUserById(Integer.parseInt(uid));
+        int userId;
+        try {
+            userId = Integer.parseInt(uid);
+        } catch (NumberFormatException e) {
+            logger.warn("Invalid uid cookie value: {}", uid);
+            return "index.html";
+        }
+        Optional<User> optionalUser = userService.findUserById(userId);
 
         // if the user is not present, return the ONLYOFFICE start page
         if (!optionalUser.isPresent()) {

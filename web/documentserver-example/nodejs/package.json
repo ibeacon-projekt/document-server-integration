@@ -39,8 +39,11 @@
   "pkg": {
     "assets": [
       "public/**/*",
-      "views/*"
-    ]
+      "views/*",
+      "node_modules/debug/**/*",
+      "node_modules/ms/**/*"
+    ],
+    "public-packages": ["debug"]
   },
   "devDependencies": {
     "eslint": "^8.56.0",
