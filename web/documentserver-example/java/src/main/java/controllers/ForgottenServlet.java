@@ -35,10 +35,14 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 @WebServlet(name = "ForgottenServlet", urlPatterns = {"/ForgottenServlet"})
 @MultipartConfig
 public class ForgottenServlet extends HttpServlet {
+    private static final Logger logger = Logger.getLogger(ForgottenServlet.class.getName());
+
     protected void processRequest(final HttpServletRequest request,
                                   final HttpServletResponse response) throws ServletException, IOException {
         // create a variable to display information about the application and error messages
@@ -89,7 +93,7 @@ public class ForgottenServlet extends HttpServlet {
                 files.add(file);
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.log(Level.SEVERE, "Error retrieving forgotten files list", e);
         }
         return files;
     }

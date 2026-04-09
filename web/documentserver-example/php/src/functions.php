@@ -50,17 +50,10 @@ function guid()
     if (function_exists('com_create_guid')) {
         return com_create_guid();
     }
-    mt_srand((float) microtime() * 10000);  // optional for php 4.2.0 and up
-    $charid = mb_strtoupper(md5(uniqid(rand(), true)));
-    $hyphen = chr(45);  // "-"
-    $uuid = chr(123)  // "{"
-        .mb_substr($charid, 0, 8).$hyphen
-        .mb_substr($charid, 8, 4).$hyphen
-        .mb_substr($charid, 12, 4).$hyphen
-        .mb_substr($charid, 16, 4).$hyphen
-        .mb_substr($charid, 20, 12)
-        .chr(125);  // "}"
-    return $uuid;
+    $data = random_bytes(16);
+    $data[6] = chr(ord($data[6]) & 0x0f | 0x40); // set version to 4
+    $data[8] = chr(ord($data[8]) & 0x3f | 0x80); // set variant to RFC 4122
+    return vsprintf('{%s-%s-%s-%s-%s}', str_split(bin2hex($data), 4));
 }
 
 /**
@@ -70,13 +63,7 @@ function guid()
  */
 function getClientIp()
 {
-    $ipaddress = getenv('HTTP_CLIENT_IP') ?:
-        getenv('HTTP_X_FORWARDED_FOR') ?:
-            getenv('HTTP_X_FORWARDED') ?:
-                getenv('HTTP_FORWARDED_FOR') ?:
-                    getenv('HTTP_FORWARDED') ?:
-                        getenv('REMOTE_ADDR') ?:
-                            'Storage';
+    $ipaddress = getenv('REMOTE_ADDR') ?: 'Storage';
 
     $ipaddress = preg_replace("/[^0-9a-zA-Z.=]/", "_", $ipaddress);
 
@@ -115,7 +102,7 @@ function getCurUserHostAddress($userAddress = null)
     if (is_null($userAddress)) {
         $userAddress = getClientIp();
     }
-    return preg_replace("[^0-9a-zA-Z.=]", '_', $userAddress);
+    return preg_replace("/[^0-9a-zA-Z.=]/", '_', $userAddress);
 }
 
 /**
@@ -634,7 +621,7 @@ function generateRevisionId($expectedKey)
     if (mb_strlen($expectedKey) > 20) {
         $expectedKey = crc32($expectedKey);
     }  // if the expected key length is greater than 20, calculate the crc32 for it
-    $key = preg_replace("[^0-9-.a-zA-Z_=]", "_", $expectedKey);
+    $key = preg_replace("/[^0-9\-.a-zA-Z_=]/", "_", $expectedKey);
     $key = mb_substr($key, 0, min([mb_strlen($key), 20]));  // the resulting key length is 20 or less
     return $key;
 }

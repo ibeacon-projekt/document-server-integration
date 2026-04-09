@@ -357,7 +357,7 @@ function deleteForgotten()
 function files()
 {
     try {
-        @header("Content-Type", "application/json");
+        header("Content-Type: application/json");
 
         $fileId = isset($_GET["fileId"]) && !empty($_GET["fileId"]) ? $_GET["fileId"] : null;
         $result = getFileInfo($fileId);
@@ -484,13 +484,12 @@ function downloadFile($filePath)
         }
 
         // write headers to the response object
-        @header('Content-Length: ' . filesize($filePath));
-        @header(
+        header('Content-Length: ' . filesize($filePath));
+        header(
             'Content-Disposition: attachment; filename*=UTF-8\'\'' .
             str_replace("+", "%20", urlencode(basename($filePath)))
         );
-        @header('Content-Type: ' . mime_content_type($filePath));
-        @header('Access-Control-Allow-Origin: *');
+        header('Content-Type: ' . mime_content_type($filePath));
 
         if ($fd = fopen($filePath, 'rb')) {
             while (!feof($fd)) {
@@ -557,7 +556,7 @@ function reference()
 {
     $post = json_decode(file_get_contents('php://input'), true);
 
-    @header("Content-Type: application/json");
+    header("Content-Type: application/json");
 
     $referenceData = $post["referenceData"] ?? null;
 

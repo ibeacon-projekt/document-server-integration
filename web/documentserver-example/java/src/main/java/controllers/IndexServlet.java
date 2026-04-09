@@ -68,12 +68,16 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import static utils.Constants.KILOBYTE_SIZE;
 
 @WebServlet(name = "IndexServlet", urlPatterns = {"/IndexServlet"})
 @MultipartConfig
 public class IndexServlet extends HttpServlet {
+    private static final Logger logger = Logger.getLogger(IndexServlet.class.getName());
+
     protected void processRequest(final HttpServletRequest request,
                                   final HttpServletResponse response) throws ServletException, IOException {
         // get the type parameter from the request
@@ -188,7 +192,7 @@ public class IndexServlet extends HttpServlet {
 
             writer.write("{\"file\":  \"" + fileName + "\"}");
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.log(Level.SEVERE, "Error in saveAs", e);
             writer.write("{ \"error\" : 1, \"message\" : \"" + e.getMessage() + "\"}");
         }
     }
@@ -381,7 +385,7 @@ public class IndexServlet extends HttpServlet {
         try {
             body = TrackManager.readBody(request, writer);
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.log(Level.SEVERE, "Error reading track request body", e);
             return;
         }
 
@@ -402,7 +406,7 @@ public class IndexServlet extends HttpServlet {
                         // create a command request with the forcesave method
                         TrackManager.commandRequest("forcesave", key, null);
                     } catch (Exception e) {
-                        e.printStackTrace();
+                        logger.log(Level.SEVERE, "Error sending forcesave command", e);
                     }
                 }
             }
@@ -416,7 +420,7 @@ public class IndexServlet extends HttpServlet {
             try {
                 TrackManager.processSave(body, fileName, userAddress);
             } catch (Exception ex) {
-                ex.printStackTrace();
+                logger.log(Level.SEVERE, "Error processing save", ex);
                 saved = 1;
             }
 
@@ -427,7 +431,7 @@ public class IndexServlet extends HttpServlet {
             try {
                 TrackManager.processForceSave(body, fileName, userAddress);
             } catch (Exception ex) {
-                ex.printStackTrace();
+                logger.log(Level.SEVERE, "Error processing force save", ex);
                 saved = 1;
             }
         }
@@ -500,7 +504,7 @@ public class IndexServlet extends HttpServlet {
         try {
             filePath = Paths.get(fileUrl.toURI());
         } catch (URISyntaxException e) {
-            e.printStackTrace();
+            logger.log(Level.SEVERE, "Error resolving CSV template path", e);
         }
         download(filePath.toString(), response, writer);
     }
@@ -515,7 +519,7 @@ public class IndexServlet extends HttpServlet {
         try {
             filePath = Paths.get(fileUrl.toURI());
         } catch (URISyntaxException e) {
-            e.printStackTrace();
+            logger.log(Level.SEVERE, "Error resolving asset path", e);
         }
         download(filePath.toString(), response, writer);
     }
@@ -620,7 +624,7 @@ public class IndexServlet extends HttpServlet {
         try {
             fileType = Files.probeContentType(Paths.get(filePath));
         } catch (IOException e) {
-            e.printStackTrace();
+            logger.log(Level.SEVERE, "Error detecting file content type", e);
         }
 
         File file = new File(filePath);
@@ -639,12 +643,12 @@ public class IndexServlet extends HttpServlet {
                 writer.write(readBytes);
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.log(Level.SEVERE, "Error reading file for download", e);
         } finally {
             try {
                 inputStream.close();
             } catch (IOException e) {
-                e.printStackTrace();
+                logger.log(Level.SEVERE, "Error closing input stream", e);
             }
         }
     }
@@ -682,7 +686,7 @@ public class IndexServlet extends HttpServlet {
             TrackManager.commandRequest("meta", dockey, meta);
 
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.log(Level.SEVERE, "Error renaming file", e);
             writer.write("{ \"error\" : 1, \"message\" : \"" + e.getMessage() + "\"}");
         }
     }
@@ -760,7 +764,7 @@ public class IndexServlet extends HttpServlet {
                         fileName = path;
                     }
                 } catch (Exception e) {
-                    e.printStackTrace();
+                    logger.log(Level.SEVERE, "Error resolving reference path", e);
                     writer.write("{ \"error\" : 1, \"message\" : \"" + e.getMessage() + "\"}");
                 }
             }
@@ -798,7 +802,7 @@ public class IndexServlet extends HttpServlet {
             }
             writer.write(gson.toJson(data));
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.log(Level.SEVERE, "Error in reference", e);
             writer.write("{ \"error\" : 1, \"message\" : \"" + e.getMessage() + "\"}");
         }
     }
@@ -894,7 +898,7 @@ public class IndexServlet extends HttpServlet {
             String responseContent = responseBody.toJSONString();
             writer.write(responseContent);
         } catch (Exception error) {
-            error.printStackTrace();
+            logger.log(Level.SEVERE, "Error restoring file", error);
             JSONObject responseBody = new JSONObject();
             responseBody.put("error", error.getMessage());
             responseBody.put("success", false);
@@ -1095,7 +1099,7 @@ public class IndexServlet extends HttpServlet {
         try {
             String fileName = FileUtility.getFileName(request.getParameter("fileName"));
             String permissions = FileUtility.getFileName(request.getParameter("permissions"));
-            Boolean directUrl = request.getParameter("directUrl").toLowerCase() == "true";
+            Boolean directUrl = "true".equals(request.getParameter("directUrl"));
 
             if (!new File(DocumentManager.storagePath(fileName, null)).exists()) {
                 throw(new Exception("File not found"));

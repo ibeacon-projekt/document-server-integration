@@ -188,7 +188,7 @@ namespace OnlineEditorsExample
                     }
                     catch (Exception e)
                     {
-                        Debug.Print(e.StackTrace);
+                        System.Diagnostics.Trace.WriteLine(e.StackTrace, "WebEditor Error");
                     }
                     break;
 

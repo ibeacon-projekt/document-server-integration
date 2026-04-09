@@ -44,12 +44,15 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Scanner;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import static utils.Constants.BUFFER_SIZE;
 import static utils.Constants.FILE_SAVE_TIMEOUT;
 import static utils.Constants.KILOBYTE_SIZE;
 
 public final class TrackManager {
+    private static final Logger logger = Logger.getLogger(TrackManager.class.getName());
     private static final String DOCUMENT_JWT_HEADER = ConfigManager.getProperty("files.docservice.header");
 
     private TrackManager() { }
@@ -313,7 +316,7 @@ public final class TrackManager {
                     throw new Exception("Document editing service did not return formsDataUrl");
                 }
             } catch (Exception e) {
-                e.printStackTrace();
+                logger.log(Level.SEVERE, "Error saving forms data", e);
             }
         }
     }
@@ -334,7 +337,7 @@ public final class TrackManager {
                 out.flush();  // force write data to the output stream that can be cached in the current thread
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            logger.log(Level.SEVERE, "Error creating file from byte array", e);
         }
         return false;
     }
@@ -361,7 +364,7 @@ public final class TrackManager {
                 Files.write(path, byteArray);  // otherwise, write new information in the bytes format to the file
                 return true;
             } catch (IOException e) {
-                e.printStackTrace();
+                logger.log(Level.SEVERE, "Error writing file", e);
             }
         }
         return false;

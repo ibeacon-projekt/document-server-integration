@@ -56,11 +56,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import static utils.Constants.KILOBYTE_SIZE;
 import static utils.Constants.MAX_FILE_SIZE;
 
 public final class DocumentManager {
+    private static final Logger logger = Logger.getLogger(DocumentManager.class.getName());
     private static HttpServletRequest request;
     private static FormatManager formatManager = new FormatManager();
 
@@ -248,7 +251,12 @@ public final class DocumentManager {
 
     // get a file name with an index if the file with such a name already exists
     public static String getCorrectName(final String fileName, final String userAddress) {
-        int maxName = Integer.parseInt(ConfigManager.getProperty("filename-max"));
+        int maxName;
+        try {
+            maxName = Integer.parseInt(ConfigManager.getProperty("filename-max"));
+        } catch (NumberFormatException e) {
+            maxName = 50;
+        }
         String baseName = FileUtility.getFileNameWithoutExtension(fileName);
         if (baseName.length() > maxName) {
             baseName = baseName.substring(0, maxName) + "[...]";
@@ -349,7 +357,7 @@ public final class DocumentManager {
                 out.flush();
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            logger.log(Level.SEVERE, "Error creating file", e);
         }
         return false;
     }
@@ -589,7 +597,11 @@ public final class DocumentManager {
 
     // get token expiration time in minutes from the config parameters
     public static Integer getTokenExpiration() {
-        return Integer.parseInt(ConfigManager.getProperty("files.docservice.token-expiration"));
+        try {
+            return Integer.parseInt(ConfigManager.getProperty("files.docservice.token-expiration"));
+        } catch (NumberFormatException e) {
+            return 30; // default 30 minutes
+        }
     }
 
     // get config request jwt

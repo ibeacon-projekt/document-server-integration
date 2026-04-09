@@ -440,6 +440,7 @@ namespace OnlineEditorsExampleMVC.Helpers
         {
             // hack. http://ubuntuforums.org/showthread.php?t=1841740
             if(WebConfigurationManager.AppSettings["files.docservice.verify-peer-off"].Equals("true")) {
+                System.Diagnostics.Trace.WriteLine("WARNING: SSL certificate validation is disabled. This should only be used in development.", "Security");
                 ServicePointManager.ServerCertificateValidationCallback += (s, ce, ca, p) => true;
                 ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls;
             }

@@ -74,16 +74,18 @@ public class GlobalServletContextListener implements ServletContextListener {
             }
         }
 
-        // create all-trusting host name verifier
-        HostnameVerifier allHostsValid = new HostnameVerifier() {
-            @Override
-            public boolean verify(final String hostname, final SSLSession session) {
-                return true;
-            }
-        };
+        // create all-trusting host name verifier (only when verify-peer-off is set)
+        if (!ConfigManager.getProperty("files.docservice.verify-peer-off").isEmpty()) {
+            HostnameVerifier allHostsValid = new HostnameVerifier() {
+                @Override
+                public boolean verify(final String hostname, final SSLSession session) {
+                    return true;
+                }
+            };
 
-        // install the all-trusting host verifier
-        HttpsURLConnection.setDefaultHostnameVerifier(allHostsValid);
+            // install the all-trusting host verifier
+            HttpsURLConnection.setDefaultHostnameVerifier(allHostsValid);
+        }
 
         System.out.println("ServletContextListener started");
     }
